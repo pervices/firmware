@@ -7665,9 +7665,23 @@ static prop_t property_table[] = {
 
 static const size_t num_properties = ARRAY_SIZE(property_table);
 
+/* Looks up property directly in property_table without accessing the filesystem.
+Used during patch_tree() before build_tree() creates STATE_DIR avoiding
+symlink resolution errors.
+Takes relative property path to search for (eg: "rx/a/link/port") as argument.
+Returns matching property entry if found else NULL.*/
+static prop_t *get_prop_from_table(const char *path) {
+    for (size_t i = 0; i < num_properties; i++) {
+        if (strcmp(property_table[i].path, path) == 0) {
+            return &property_table[i];
+        }
+    }
+    return NULL;
+}
+
 static int set_default_str(const char* const path, const char* const str)
 {
-    prop_t* prop = get_prop_from_cmd(path);
+    prop_t* prop = get_prop_from_table(path);
     if(prop) {
         snprintf(prop->def_val, MAX_PROP_LEN, str);
         return RETURN_SUCCESS;
