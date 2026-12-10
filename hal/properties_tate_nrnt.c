@@ -7667,7 +7667,7 @@ static const size_t num_properties = ARRAY_SIZE(property_table);
 
 static int set_default_str(const char* const path, const char* const str)
 {
-    prop_t* prop = get_prop_from_cmd(path);
+    prop_t* prop = get_prop_from_cmd(path,true);
     if(prop) {
         snprintf(prop->def_val, MAX_PROP_LEN, str);
         return RETURN_SUCCESS;
@@ -7815,15 +7815,21 @@ int resolve_symbolic_property_name(const char *prop, char *path, size_t n) {
     return RETURN_SUCCESS;
 }
 
-prop_t *get_prop_from_cmd(const char *cmd) {
+prop_t *get_prop_from_cmd(const char *cmd,bool always_fallback) {
     char path[MAX_PATH_LEN];
     size_t i;
 
-    if (RETURN_SUCCESS ==
-        resolve_symbolic_property_name(cmd, path, sizeof(path))) {
-        cmd = path;
+    //always_fallback flag skips resolve_symbolic_property in the case where it causes symlink resolution errors
+    //This happens in patch_tree(), when get_prop_from_cmd is called before STATE_DIR is created
+    if(!always_fallback){
+        if (RETURN_SUCCESS ==
+            resolve_symbolic_property_name(cmd, path, sizeof(path))) {
+            cmd = path;
+        }
     }
 
+    //Fallback search looks up property directly in property_table without accessing the filesystem.
+    //It takes relative property path to search for (eg: "rx/a/link/port") and returns matching property entry if found else NULL.
     for (i = 0; i < num_properties; i++) {
         if ((strcmp(property_table[i].path, cmd) == 0) && (strlen(property_table[i].path) == strlen(cmd))) {
             return (property_table + i);
@@ -7831,6 +7837,7 @@ prop_t *get_prop_from_cmd(const char *cmd) {
     }
 
     // no matching prop found
+    PRINT(ERROR, "Property %s not found\n", cmd);
     return NULL;
 }
 

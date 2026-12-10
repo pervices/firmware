@@ -618,7 +618,7 @@ int load_properties(const char *file) {
 // Standard get property
 int get_property(const char *prop, char *data, size_t max_len) {
     char path[MAX_PATH_LEN];
-    prop_t *temp = get_prop_from_cmd(prop);
+    prop_t *temp = get_prop_from_cmd(prop,false);
 
     // check if valid property
     if (!temp) {
@@ -661,7 +661,7 @@ void power_on_channel(bool is_tx, char channel) {
     prop_t *prop;
 
     snprintf(buf, sizeof(buf), "%s/%c/pwr", is_tx ? "tx" : "rx", channel);
-    prop = get_prop_from_cmd(buf);
+    prop = get_prop_from_cmd(buf,false);
     if (NULL == prop) {
         PRINT(ERROR, "Cannot find prop for command '%s', channel: %i\n", buf, channel);
         return;
@@ -672,7 +672,7 @@ void power_on_channel(bool is_tx, char channel) {
 // standard set property
 int set_property(const char *prop, const char *data) {
     char path[MAX_PATH_LEN];
-    prop_t *temp = get_prop_from_cmd(prop);
+    prop_t *temp = get_prop_from_cmd(prop,false);
 
     // check if valid property
     if (!temp) {
