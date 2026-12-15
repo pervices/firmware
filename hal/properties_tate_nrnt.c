@@ -114,6 +114,8 @@
 // As of FPGA 6a18941e1 these are the expected values, but there are not working
 #define EDGE_TRIGGER_MULTIPLE_3G_RX 10
 #define EDGE_TRIGGER_MULTIPLE_3G_TX 8
+// The lowest common multiple of EDGE_TRIGGER_MULTIPLE_3G_RX/TX
+#define EDGE_TRIGGER_MULTIPLE_3G_LCM 40
 
 // Minum number of samples per edge trigger
 // An intermediate step in the FPGA involves subtracting EDGE_TRIGGER_MULTIPLE
@@ -789,13 +791,8 @@ static int set_sma_output_edge_sample_num(uint64_t *num) {
     edge_trigger_multiple = EDGE_TRIGGER_MULTIPLE_1G;
     min_edge_sample_num = MIN_EDGE_SAMPLE_NUM_1G;
 #elif RF_SAMPLE_RATE == 3000
-    if(tx) {
-        edge_trigger_multiple = EDGE_TRIGGER_MULTIPLE_3G_TX;
-        min_edge_sample_num = EDGE_TRIGGER_MULTIPLE_3G_TX;
-    } else /* if (rx)*/ {
-        edge_trigger_multiple = EDGE_TRIGGER_MULTIPLE_3G_RX;
-        min_edge_sample_num = EDGE_TRIGGER_MULTIPLE_3G_RX;
-    }
+    edge_trigger_multiple = EDGE_TRIGGER_MULTIPLE_3G_LCM;
+    min_edge_sample_num = EDGE_TRIGGER_MULTIPLE_3G_LCM;
 #else
     #error Invalid sample rate. Must be: 1000, 3000
 #endif
